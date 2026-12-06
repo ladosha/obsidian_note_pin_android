@@ -1,0 +1,1 @@
+Pinned notes and reminders that your phone removes come back on their own. The app now checks for them every 15 minutes, and whenever you open Obsidian or the app.
