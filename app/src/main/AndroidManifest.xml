@@ -82,6 +82,12 @@
             android:name=".RemoveTestNotificationReceiver"
             android:exported="false" />
 
+        <!-- The check every 15 minutes that puts back pins and alarms the system removed. -->
+        <service
+            android:name=".PeriodicCheckService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <!-- The Remove button on all-day reminders, and the midnight alarm that removes them. -->
         <receiver
             android:name=".AllDayReceiver"

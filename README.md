@@ -72,7 +72,7 @@ Below it, the **This phone** card lists the settings your phone's maker adds, su
 
 ### Optional: pins that can't be swiped away (Android 14+)
 
-From Android 14, you can swipe away any notification, pinned notes included. Opening the app brings them back. To make pins stay put, run this command once, from a computer with USB debugging turned on, or on the phone with Shizuku or LADB:
+From Android 14, you can swipe away any notification, pinned notes included. The app puts them back within about 15 minutes, or sooner when you open the app or Obsidian. To make pins stay put, run this command once, from a computer with USB debugging turned on, or on the phone with Shizuku or LADB:
 
 ```
 adb shell appops set --uid com.vladmas.notepinobsidian SYSTEM_EXEMPT_FROM_DISMISSIBLE_NOTIFICATIONS allow
@@ -107,6 +107,7 @@ The unit tests are in `app/src/test`. `ScheduleTest` checks the repeat rules aga
 
 - The plugin opens a `vladmas-note-pin://sync?v=1&vault=…&req=…&token=…&data=…` link. `data` is the vault's pinned notes and reminders, as base64url JSON.
 - The app answers by opening `obsidian://vladmas-note-pin?op=ack&req=…&len=…&crc=…`, so the plugin can check the message arrived intact. The answer also lists the reminders the app showed on time.
+- When Obsidian starts, or comes back after at least 5 minutes, and has nothing new to send, the plugin opens `vladmas-note-pin://check?v=1&vault=…&token=…` instead. It carries no data and gets no answer. It wakes the app, which puts back pins and all-day reminders the system removed and sets its alarms again. A `JobScheduler` job (`PeriodicCheck`) does the same every 15 minutes, the shortest period Android allows. A force stop cancels the job, and the next check link, sync or app start schedules it again.
 - A vault that isn't allowed yet goes to `PairActivity` first. Once allowed, the app keeps the vault's token, so other apps can't pose as Obsidian.
 - The ADB command above grants the `SYSTEM_EXEMPT_FROM_DISMISSIBLE_NOTIFICATIONS` app op, which lets the app post notifications with Android's no-dismiss flag.
 

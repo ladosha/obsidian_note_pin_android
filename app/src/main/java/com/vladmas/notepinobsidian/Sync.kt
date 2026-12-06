@@ -16,6 +16,9 @@ import java.util.zip.CRC32
  * obsidian://vladmas-note-pin?op=ack&req=…&len=…&crc=…, so the plugin can check the message arrived intact. The
  * reply's `shown` lists the vault's one-off reminders that were shown on time (base64url JSON, see
  * [Alarms.shownOnTime]).
+ *
+ * vladmas-note-pin://check?vault=…&token=… carries no data and gets no reply. Obsidian opens it when it starts or
+ * comes back, so the app puts back pins and alarms the system removed (see [PeriodicCheck]).
  */
 object Sync {
     /** The link scheme the plugin opens; the same string as the plugin's ID and its obsidian:// action. */
@@ -33,6 +36,14 @@ object Sync {
             data = link.getQueryParameter("data").orEmpty(),
             wantsReply = link.getQueryParameter("ack") == "1",
         )
+    }
+
+    /** Whether [link] is a check from a connected vault. */
+    fun isCheck(context: Context, link: Uri): Boolean {
+        if (link.scheme != SCHEME || link.host != "check") return false
+        val vault = link.getQueryParameter("vault") ?: return false
+        val token = link.getQueryParameter("token").orEmpty()
+        return token.isNotEmpty() && Store.token(context, vault) == token
     }
 
     /** A vault may send once the user has allowed it; the token proves it's the same Obsidian. */
@@ -92,6 +103,7 @@ class SyncActivity : Activity() {
         val link = intent.data
         val message = link?.let(Sync::parse)
         when {
+            link != null && Sync.isCheck(this, link) -> Reminders.refresh(this)
             message == null -> Unit
             Sync.isAllowed(this, message) -> Sync.reply(this, message, Sync.receive(this, message))
             else -> startActivity(Intent(this, PairActivity::class.java).setData(link))

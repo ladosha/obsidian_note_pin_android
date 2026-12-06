@@ -20,6 +20,8 @@ object Reminders {
         Notifier.syncPins(context)
         Alarms.reschedule(context)
         AllDayPins.sync(context)
+        // A force stop cancels the periodic check; this puts it back the next time anything wakes the app.
+        PeriodicCheck.ensureScheduled(context)
     }
 }
 
